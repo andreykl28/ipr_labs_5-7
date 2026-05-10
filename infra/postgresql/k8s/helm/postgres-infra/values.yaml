@@ -1,0 +1,25 @@
+# Default values for postgres-infra
+namespace: "genesis-interview"
+environment: "dev"
+replicas: 1
+
+image:
+  repository: postgres
+  tag: "16-alpine"
+  pullPolicy: IfNotPresent
+
+database:
+  user: "user"
+  password: "pass"
+  name: "genesis_interview"
+
+storage:
+  size: "1Gi"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

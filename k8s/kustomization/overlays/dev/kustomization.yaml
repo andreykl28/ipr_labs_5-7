@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: genesis-interview
+
+bases:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: genesis-interview-backend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: replace
+        path: /spec/template/spec/containers/0/env/3
+        value:
+          name: URL_DATABASE
+          value: "postgresql+asyncpg://user:pass@postgres-dev:5432/genesis_interview"

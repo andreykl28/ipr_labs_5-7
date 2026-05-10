@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genesis-interview-backend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: genesis-interview
+    component: backend
+    environment: {{ .Values.environment }}
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels:
+      app: genesis-interview
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: genesis-interview
+        component: backend
+        environment: {{ .Values.environment }}
+    spec:
+      containers:
+        - name: backend
+          image: "{{ .Values.global.images.backend.repository }}:{{ .Values.global.images.backend.tag }}"
+          imagePullPolicy: {{ .Values.global.images.backend.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.backend.port }}
+          env:
+            - name: FRONTEND_ORIGIN
+              value: {{ .Values.backend.env.frontendOrigin }}
+            - name: JWT_ALGORITHM
+              value: {{ .Values.backend.env.jwtAlgorithm }}
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: genesis-interview-secrets
+                  key: JWT_SECRET
+            - name: URL_DATABASE
+              value: "postgresql+asyncpg://{{ .Values.database.user }}:{{ .Values.database.password }}@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}"
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5

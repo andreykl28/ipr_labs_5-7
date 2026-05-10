@@ -1,0 +1,36 @@
+# Dev overrides for genesis-interview
+namespace: "genesis-interview"
+environment: "dev"
+
+backend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+database:
+  host: "postgres-dev"
+  port: "5432"
+
+ingress:
+  enabled: true
+  host: genesis-interview.local
+
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5

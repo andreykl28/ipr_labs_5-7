@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-{{ .Values.environment }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: postgres
+    environment: {{ .Values.environment }}
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+    environment: {{ .Values.environment }}
+  ports:
+    - port: 5432
+      targetPort: 5432

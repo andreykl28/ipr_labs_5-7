@@ -1,0 +1,57 @@
+# Default values for genesis-interview
+namespace: "genesis-interview"
+environment: "dev"
+
+global:
+  images:
+    backend:
+      repository: genesis-interview-backend
+      tag: latest
+      pullPolicy: IfNotPresent
+    frontend:
+      repository: genesis-interview-frontend
+      tag: latest
+      pullPolicy: IfNotPresent
+
+backend:
+  replicas: 2
+  port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    frontendOrigin: "http://frontend-service:80"
+    jwtAlgorithm: "HS256"
+
+frontend:
+  replicas: 2
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+database:
+  host: "postgres-dev"
+  port: "5432"
+  name: "genesis_interview"
+  user: "user"
+  password: "pass"
+
+ingress:
+  enabled: true
+  host: genesis-interview.local
+  className: nginx
+
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  cpuUtilization: 70

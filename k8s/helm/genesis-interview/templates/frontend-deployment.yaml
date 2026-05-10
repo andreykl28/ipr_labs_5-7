@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genesis-interview-frontend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: genesis-interview
+    component: frontend
+    environment: {{ .Values.environment }}
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: genesis-interview
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: genesis-interview
+        component: frontend
+        environment: {{ .Values.environment }}
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.global.images.frontend.repository }}:{{ .Values.global.images.frontend.tag }}"
+          imagePullPolicy: {{ .Values.global.images.frontend.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.frontend.port }}
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10

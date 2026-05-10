@@ -1,0 +1,15 @@
+# Dev overrides for postgres-infra
+namespace: "genesis-interview"
+environment: "dev"
+replicas: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+storage:
+  size: "1Gi"
