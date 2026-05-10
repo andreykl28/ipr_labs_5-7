@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genesis-interview-frontend
+  namespace: genesis-interview
+  labels:
+    app: genesis-interview
+    component: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: genesis-interview
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: genesis-interview
+        component: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: genesis-interview-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10

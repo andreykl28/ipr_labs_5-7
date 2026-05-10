@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: genesis-interview-config
+  namespace: genesis-interview
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  BACKEND_HOST: "0.0.0.0"
+  BACKEND_PORT: "8000"
