@@ -1,0 +1,35 @@
+namespace: genesis-interview-observability
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelector:
+      matchLabels:
+        app: genesis-interview
+    retention: 2h
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+grafana:
+  grafana.ini:
+    server:
+      root_url: "http://genesis-interview.local/grafana"
+    auth.anonymous:
+      enabled: true
+    security:
+      admin_user: admin
+      admin_password: admin
+  deploymentStrategy:
+    type: Recreate
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+

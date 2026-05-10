@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: genesis-prometheus
+    ports:
+      - "19090:9090"
+    volumes:
+      - ../infra/observability/compose/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    networks:
+      - genesis-observability
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: genesis-grafana
+    ports:
+      - "13001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    volumes:
+      - ../infra/observability/compose/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ../infra/observability/compose/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ../infra/observability/compose/grafana/dashboards:/var/lib/grafana/dashboards
+    networks:
+      - genesis-observability
+
+  tempo:
+    image: grafana/tempo:2.5.0
+    container_name: genesis-tempo
+    ports:
+      - "13200:3200"
+      - "14317:4317"
+      - "14318:4318"
+    volumes:
+      - ../infra/observability/compose/tempo/tempo.yaml:/etc/tempo.yaml
+    command:
+      - "-config.file=/etc/tempo.yaml"
+    networks:
+      - genesis-observability
+
+networks:
+  genesis-observability:
+    name: genesis-observability
